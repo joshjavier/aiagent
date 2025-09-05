@@ -1,5 +1,7 @@
 import os
 
+from google.genai import types
+
 
 def get_files_info(working_directory, directory="."):
     target_path = os.path.abspath(os.path.join(working_directory, directory))
@@ -17,3 +19,20 @@ def get_files_info(working_directory, directory="."):
         is_dir = os.path.isdir(entry_path)
         files_info += f" - {entry}: file_size={file_size}, is_dir={is_dir}\n"
     return files_info
+
+
+schema_get_files_info = types.FunctionDeclaration(
+    name="get_files_info",
+    description="Lists files in the specified directory along with their sizes, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "directory": types.Schema(
+                type=types.Type.STRING,
+                description="The directory to list files from, relative to the working directory. If not provided, lists files in the working directory itself.",
+            )
+        },
+    ),
+)
+
+available_functions = types.Tool(function_declarations=[schema_get_files_info])
