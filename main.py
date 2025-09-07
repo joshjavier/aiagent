@@ -14,7 +14,15 @@ def main(user_prompt, verbose):
     api_key = os.environ.get("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
     messages = [types.Content(role="user", parts=[types.Part(text=user_prompt)])]
-    generate_content(client, messages, verbose)
+
+    try:
+        for i in range(20):
+            response_text = generate_content(client, messages, verbose)
+            if response_text:
+                print(response_text)
+                break
+    except Exception as e:
+        raise e
 
 
 def generate_content(client, messages, verbose):
@@ -25,6 +33,9 @@ def generate_content(client, messages, verbose):
             tools=[available_functions], system_instruction=system_prompt
         ),
     )
+
+    for candidate in response.candidates:
+        messages.append(candidate.content)
 
     if verbose:
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
@@ -47,6 +58,8 @@ def generate_content(client, messages, verbose):
 
     if not function_responses:
         raise Exception("no function responses generated, exiting.")
+
+    messages.append(types.Content(role="user", parts=function_responses))
 
 
 if __name__ == "__main__":
